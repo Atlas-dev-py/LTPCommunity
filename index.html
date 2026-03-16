@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LTP — Communauté ETS2</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #ff8800;
+    --orange-dim: #cc4f0a;
+    --yellow: #FFD60A;
+    --dark: #0A0A0F;
+    --dark2: #111118;
+    --dark3: #1A1A24;
+    --muted: #3a3a50;
+    --text: #E8E8F0;
+    --text-dim: #8888aa;
+    --discord: #5865F2;
+    --discord-hover: #4752c4;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+  }
+
+  #particles-canvas {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 999; opacity: .4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 3rem; height: 64px;
+    background: rgba(10,10,15,.85); backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,107,26,.15);
+  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: .12em; color: var(--orange); text-decoration: none; }
+  .nav-logo span { color: var(--text); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { font-family: 'Barlow Condensed', sans-serif; font-size: .95rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--orange); }
+  .nav-cta { background: var(--discord); color: #fff !important; padding: .4rem 1.1rem; border-radius: 4px; transition: background .2s !important; }
+  .nav-cta:hover { background: var(--discord-hover) !important; }
+
+  /* ── HERO ── */
+  .hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 6rem 3rem 4rem; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(255,107,26,.12) 0%, transparent 70%), radial-gradient(ellipse 50% 50% at 90% 80%, rgba(255,214,10,.06) 0%, transparent 60%), linear-gradient(180deg, #0A0A0F 0%, #10101a 100%); }
+  .road-lines { position: absolute; right: -40px; top: 50%; transform: translateY(-50%) perspective(600px) rotateY(-15deg) rotateX(8deg); width: 520px; height: 320px; opacity: .18; }
+  .hero-content { position: relative; z-index: 2; max-width: 760px; }
+
+  .hero-tag { display: inline-flex; align-items: center; gap: .5rem; font-family: 'Barlow Condensed', sans-serif; font-size: .8rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--orange); border: 1px solid rgba(255,107,26,.4); border-radius: 2px; padding: .3rem .8rem; margin-bottom: 1.5rem; animation: fadeUp .6s ease both; }
+  .hero-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); animation: pulse 1.5s ease infinite; }
+
+  @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.5; transform:scale(1.4); } }
+
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(4rem, 11vw, 9rem); line-height: .92; letter-spacing: .03em; animation: fadeUp .7s .1s ease both; }
+  .hero h1 .line2 { color: var(--orange); display: block; -webkit-text-stroke: 2px var(--orange); }
+  .hero-sub { margin-top: 1.6rem; font-size: 1.15rem; font-weight: 300; color: var(--text-dim); max-width: 500px; line-height: 1.6; animation: fadeUp .7s .2s ease both; }
+  .hero-actions { display: flex; gap: 1rem; margin-top: 2.5rem; flex-wrap: wrap; animation: fadeUp .7s .3s ease both; }
+
+  .btn { display: inline-flex; align-items: center; gap: .55rem; font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; padding: .85rem 2rem; border-radius: 4px; transition: all .2s; cursor: pointer; border: none; }
+  .btn-discord { background: var(--discord); color: #fff; }
+  .btn-discord:hover { background: var(--discord-hover); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(88,101,242,.4); }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--muted); }
+  .btn-outline:hover { border-color: var(--orange); color: var(--orange); transform: translateY(-2px); }
+  .btn-orange { background: var(--orange); color: #fff; }
+  .btn-orange:hover { background: var(--orange-dim); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(255,107,26,.4); }
+
+  .hero-stats { display: flex; gap: 3rem; margin-top: 4rem; animation: fadeUp .7s .4s ease both; }
+  .stat { display: flex; flex-direction: column; }
+  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; line-height: 1; color: var(--orange); }
+  .stat-label { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); margin-top: .2rem; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+
+  .truck-wrap { position: absolute; right: 5%; bottom: 12%; z-index: 2; animation: truckFloat 4s ease-in-out infinite; }
+  @keyframes truckFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+
+  section { padding: 6rem 3rem; }
+  .section-label { font-family: 'Barlow Condensed', sans-serif; font-size: .8rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--orange); margin-bottom: .8rem; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1; letter-spacing: .04em; margin-bottom: 1rem; }
+  .section-desc { color: var(--text-dim); font-size: 1rem; line-height: 1.7; max-width: 520px; }
+
+  /* ── ABOUT ── */
+  #about { background: var(--dark2); border-top: 1px solid rgba(255,255,255,.04); border-bottom: 1px solid rgba(255,255,255,.04); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; max-width: 1200px; margin: 0 auto; }
+  .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .feature-card { background: var(--dark3); border: 1px solid rgba(255,255,255,.06); border-radius: 8px; padding: 1.4rem; transition: border-color .2s, transform .2s; }
+  .feature-card:hover { border-color: rgba(255,107,26,.4); transform: translateY(-3px); }
+  .feature-icon { font-size: 1.8rem; margin-bottom: .7rem; }
+  .feature-card h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.05rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: .4rem; color: var(--text); }
+  .feature-card p { font-size: .85rem; color: var(--text-dim); line-height: 1.5; }
+
+  /* ── DISCORD ── */
+  #discord { background: var(--dark2); border-top: 1px solid rgba(255,255,255,.04); border-bottom: 1px solid rgba(255,255,255,.04); }
+  .discord-inner { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .discord-widget { background: var(--dark3); border: 1px solid rgba(88,101,242,.3); border-radius: 12px; padding: 2rem; position: relative; overflow: hidden; }
+  .discord-widget::before { content: ''; position: absolute; top: -40px; right: -40px; width: 180px; height: 180px; background: radial-gradient(circle, rgba(88,101,242,.2), transparent 70%); border-radius: 50%; }
+  .discord-server-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.8rem; }
+  .server-icon { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, var(--orange), var(--yellow)); display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; color: #fff; flex-shrink: 0; box-shadow: 0 4px 16px rgba(255,107,26,.4); }
+  .server-name { font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 700; letter-spacing: .05em; }
+  .server-status { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: #22c55e; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+  .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; animation: pulse 2s ease infinite; }
+  .channels-list { list-style: none; display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1.8rem; }
+  .channels-list li { display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem; border-radius: 5px; font-size: .88rem; color: var(--text-dim); background: rgba(255,255,255,.03); font-family: 'Barlow Condensed', sans-serif; font-weight: 600; letter-spacing: .03em; transition: background .15s, color .15s; }
+  .channels-list li:hover { background: rgba(88,101,242,.15); color: var(--text); cursor: pointer; }
+  .ch-icon { font-size: 1rem; flex-shrink: 0; }
+  .member-count { display: flex; align-items: center; gap: 1.5rem; padding: 1rem; background: rgba(88,101,242,.08); border-radius: 8px; border: 1px solid rgba(88,101,242,.15); margin-bottom: 1.5rem; }
+  .member-stat { display: flex; flex-direction: column; align-items: center; }
+  .member-stat .val { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--discord); line-height: 1; }
+  .member-stat .lbl { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); font-family: 'Barlow Condensed', sans-serif; font-weight: 600; }
+  .divider-v { width: 1px; height: 40px; background: rgba(255,255,255,.1); }
+
+  /* ── SCREENSHOTS ── */
+  #screenshots { background: var(--dark); border-top: 1px solid rgba(255,255,255,.04); }
+
+  .screenshots-inner { max-width: 1200px; margin: 0 auto; }
+
+  .screenshots-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem; }
+
+  /* Upload zone */
+  .upload-zone {
+    border: 2px dashed rgba(255,136,0,.35);
+    border-radius: 12px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .25s, background .25s;
+    margin-bottom: 2.5rem;
+    position: relative;
+    background: rgba(255,136,0,.03);
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--orange);
+    background: rgba(255,136,0,.07);
+  }
+  .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-icon { font-size: 2.8rem; margin-bottom: .8rem; }
+  .upload-zone h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.2rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: .4rem; }
+  .upload-zone p { font-size: .85rem; color: var(--text-dim); }
+  .upload-zone .upload-hint { font-size: .75rem; color: var(--muted); margin-top: .5rem; font-family: 'Barlow Condensed', sans-serif; letter-spacing: .06em; }
+
+  /* Upload form popup */
+  .upload-modal {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,.75); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s;
+  }
+  .upload-modal.open { opacity: 1; pointer-events: all; }
+
+  .upload-modal-inner {
+    background: var(--dark3);
+    border: 1px solid rgba(255,136,0,.25);
+    border-radius: 14px;
+    padding: 2rem;
+    width: 100%; max-width: 520px;
+    position: relative;
+    transform: translateY(20px);
+    transition: transform .25s;
+  }
+  .upload-modal.open .upload-modal-inner { transform: translateY(0); }
+
+  .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text-dim); font-size: 1.4rem; cursor: pointer; line-height: 1; padding: .2rem .5rem; border-radius: 4px; transition: color .15s, background .15s; }
+  .modal-close:hover { color: var(--text); background: rgba(255,255,255,.07); }
+
+  .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: .05em; margin-bottom: 1.4rem; color: var(--orange); }
+
+  .modal-preview {
+    width: 100%; height: 200px;
+    border-radius: 8px; overflow: hidden;
+    background: var(--dark2); border: 1px solid rgba(255,255,255,.07);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.2rem;
+    font-size: 2.5rem;
+    color: var(--muted);
+  }
+  .modal-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+  .modal-field { margin-bottom: 1rem; }
+  .modal-field label { display: block; font-family: 'Barlow Condensed', sans-serif; font-size: .82rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); margin-bottom: .4rem; }
+  .modal-field input, .modal-field textarea {
+    width: 100%; background: var(--dark2); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 6px; padding: .65rem .9rem; color: var(--text);
+    font-family: 'Barlow', sans-serif; font-size: .9rem;
+    transition: border-color .2s; resize: none;
+  }
+  .modal-field input:focus, .modal-field textarea:focus { outline: none; border-color: var(--orange); }
+  .modal-field textarea { height: 70px; }
+
+  .modal-actions { display: flex; gap: .8rem; margin-top: 1.4rem; }
+
+  /* Gallery grid */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .gallery-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-dim);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    letter-spacing: .05em;
+    border: 1px dashed rgba(255,255,255,.08);
+    border-radius: 12px;
+  }
+  .gallery-empty .empty-icon { font-size: 3rem; display: block; margin-bottom: 1rem; opacity: .4; }
+
+  .gallery-item {
+    background: var(--dark2);
+    border: 1px solid rgba(255,255,255,.06);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+    position: relative;
+    animation: fadeUp .4s ease both;
+  }
+  .gallery-item:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,.5); border-color: rgba(255,136,0,.3); }
+
+  .gallery-thumb {
+    width: 100%; height: 190px; overflow: hidden; position: relative;
+    background: var(--dark3);
+  }
+  .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; display: block; }
+  .gallery-item:hover .gallery-thumb img { transform: scale(1.05); }
+
+  .gallery-thumb-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.7) 0%, transparent 55%);
+    opacity: 0; transition: opacity .2s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+  }
+  .gallery-item:hover .gallery-thumb-overlay { opacity: 1; }
+
+  .gallery-info { padding: .9rem 1rem; }
+  .gallery-author {
+    display: flex; align-items: center; gap: .5rem;
+    font-family: 'Barlow Condensed', sans-serif; font-size: .82rem;
+    font-weight: 700; letter-spacing: .05em; color: var(--orange);
+    margin-bottom: .3rem;
+  }
+  .gallery-author-avatar {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange), var(--yellow));
+    display: flex; align-items: center; justify-content: center;
+    font-size: .6rem; font-weight: 900; color: #fff; flex-shrink: 0;
+  }
+  .gallery-caption { font-size: .85rem; color: var(--text-dim); line-height: 1.4; }
+  .gallery-date { font-size: .72rem; color: var(--muted); font-family: 'Barlow Condensed', sans-serif; font-weight: 600; letter-spacing: .05em; margin-top: .4rem; }
+
+  .gallery-delete {
+    position: absolute; top: .5rem; right: .5rem; z-index: 5;
+    background: rgba(0,0,0,.7); border: none; color: #ff4444;
+    width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+    font-size: .8rem; display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity .15s;
+  }
+  .gallery-item:hover .gallery-delete { opacity: 1; }
+  .gallery-delete:hover { background: #ff4444; color: #fff; }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,.92); backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s;
+  }
+  .lightbox.open { opacity: 1; pointer-events: all; }
+
+  .lightbox-inner {
+    max-width: 900px; width: 100%;
+    position: relative;
+    transform: scale(.94);
+    transition: transform .25s;
+  }
+  .lightbox.open .lightbox-inner { transform: scale(1); }
+
+  .lightbox-img { width: 100%; max-height: 75vh; object-fit: contain; border-radius: 10px; display: block; }
+  .lightbox-close { position: absolute; top: -2.5rem; right: 0; background: none; border: none; color: var(--text-dim); font-size: 1.8rem; cursor: pointer; transition: color .15s; }
+  .lightbox-close:hover { color: var(--orange); }
+  .lightbox-caption { margin-top: 1rem; text-align: center; }
+  .lightbox-caption .lb-author { font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: .06em; color: var(--orange); margin-bottom: .25rem; }
+  .lightbox-caption .lb-text { font-size: .9rem; color: var(--text-dim); }
+
+  .lightbox-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.15);
+    color: var(--text); width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.1rem; transition: background .15s, border-color .15s;
+  }
+  .lightbox-nav:hover { background: var(--orange); border-color: var(--orange); }
+  .lightbox-prev { left: -56px; }
+  .lightbox-next { right: -56px; }
+
+  /* Count badge */
+  .screenshots-count {
+    display: inline-flex; align-items: center; gap: .4rem;
+    font-family: 'Barlow Condensed', sans-serif; font-size: .82rem;
+    font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text-dim); background: var(--dark3);
+    border: 1px solid rgba(255,255,255,.08); border-radius: 20px;
+    padding: .25rem .8rem;
+  }
+  .count-val { color: var(--orange); }
+
+  /* ── RULES ── */
+  #regles { max-width: 900px; margin: 0 auto; padding: 6rem 3rem; }
+  .rules-list { display: flex; flex-direction: column; gap: .8rem; margin-top: 2.5rem; }
+  .rule-item { display: grid; grid-template-columns: 48px 1fr; gap: 1.2rem; align-items: start; padding: 1.2rem; background: var(--dark2); border: 1px solid rgba(255,255,255,.05); border-radius: 8px; transition: border-color .2s; }
+  .rule-item:hover { border-color: rgba(255,107,26,.3); }
+  .rule-num { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--orange); opacity: .5; line-height: 1; padding-top: .1rem; }
+  .rule-text h4 { font-family: 'Barlow Condensed', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: .3rem; }
+  .rule-text p { font-size: .88rem; color: var(--text-dim); line-height: 1.5; }
+
+  /* ── FOOTER ── */
+  footer { background: var(--dark); border-top: 1px solid rgba(255,255,255,.06); padding: 3rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: .12em; color: var(--orange); }
+  .footer-logo span { color: var(--text-dim); }
+  .footer-links { display: flex; gap: 1.8rem; list-style: none; }
+  .footer-links a { font-family: 'Barlow Condensed', sans-serif; font-size: .85rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); text-decoration: none; transition: color .2s; }
+  .footer-links a:hover { color: var(--orange); }
+  .footer-copy { font-size: .78rem; color: var(--muted); font-family: 'Barlow Condensed', sans-serif; font-weight: 600; letter-spacing: .05em; }
+
+  .stripe-divider { width: 100%; height: 3px; background: repeating-linear-gradient(90deg, var(--orange) 0px, var(--orange) 16px, transparent 16px, transparent 24px); opacity: .6; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    nav { padding: 0 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 5rem 1.5rem 3rem; }
+    .hero-stats { gap: 1.5rem; }
+    section { padding: 4rem 1.5rem; }
+    .about-grid, .discord-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    .features-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; align-items: flex-start; }
+    .truck-wrap { display: none; }
+    .lightbox-prev { left: -10px; }
+    .lightbox-next { right: -10px; }
+    .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">LA TEAM <span>DE PAT</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">La Team</a></li>
+    <li><a href="#screenshots">📸 Screenshots</a></li>
+    <li><a href="#regles">Règles</a></li>
+    <li><a href="#discord" class="nav-cta">💬 Discord</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="accueil">
+  <div class="hero-bg"></div>
+  <svg class="road-lines" viewBox="0 0 520 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="60" y="0" width="400" height="320" rx="4" fill="#1a1a1a" stroke="#333" stroke-width="1"/>
+    <line x1="260" y1="0" x2="260" y2="320" stroke="#FF6B1A" stroke-width="3" stroke-dasharray="24 16"/>
+    <line x1="60" y1="320" x2="520" y2="0" stroke="#FFD60A" stroke-width="1" opacity="0.3"/>
+    <line x1="60" y1="260" x2="520" y2="260" stroke="#444" stroke-width="1"/>
+    <line x1="60" y1="200" x2="520" y2="200" stroke="#444" stroke-width="1"/>
+  </svg>
+
+  <div class="truck-wrap">
+    <svg width="380" height="220" viewBox="0 0 380 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="40" width="240" height="130" rx="4" fill="#1E1E2E" stroke="#FF6B1A" stroke-width="2"/>
+      <rect x="10" y="55" width="240" height="8" fill="#FF6B1A" opacity=".7"/>
+      <rect x="10" y="155" width="240" height="8" fill="#FF6B1A" opacity=".7"/>
+      <text x="130" y="115" font-family="Bebas Neue, sans-serif" font-size="22" fill="#FF6B1A" text-anchor="middle" letter-spacing="3">LA TEAM DE PAT</text>
+      <text x="130" y="138" font-family="Bebas Neue, sans-serif" font-size="13" fill="#888" text-anchor="middle" letter-spacing="5">ETS2</text>
+      <rect x="250" y="60" width="110" height="110" rx="6" fill="#16162A" stroke="#FF6B1A" stroke-width="2"/>
+      <rect x="265" y="72" width="70" height="50" rx="4" fill="#0d2240" stroke="#5865F2" stroke-width="1.5"/>
+      <line x1="300" y1="72" x2="300" y2="122" stroke="#5865F2" stroke-width="1" opacity=".5"/>
+      <rect x="355" y="90" width="18" height="50" rx="2" fill="#0a0a0f" stroke="#FF6B1A" stroke-width="1.5"/>
+      <line x1="355" y1="103" x2="373" y2="103" stroke="#FF6B1A" stroke-width="1"/>
+      <line x1="355" y1="116" x2="373" y2="116" stroke="#FF6B1A" stroke-width="1"/>
+      <line x1="355" y1="129" x2="373" y2="129" stroke="#FF6B1A" stroke-width="1"/>
+      <rect x="357" y="85" width="14" height="8" rx="1" fill="#FFD60A" opacity=".9"/>
+      <circle cx="60" cy="178" r="26" fill="#111" stroke="#555" stroke-width="2"/><circle cx="60" cy="178" r="12" fill="#222" stroke="#FF6B1A" stroke-width="1.5"/>
+      <circle cx="190" cy="178" r="26" fill="#111" stroke="#555" stroke-width="2"/><circle cx="190" cy="178" r="12" fill="#222" stroke="#FF6B1A" stroke-width="1.5"/>
+      <circle cx="290" cy="178" r="26" fill="#111" stroke="#555" stroke-width="2"/><circle cx="290" cy="178" r="12" fill="#222" stroke="#FF6B1A" stroke-width="1.5"/>
+      <circle cx="345" cy="178" r="22" fill="#111" stroke="#555" stroke-width="2"/><circle cx="345" cy="178" r="10" fill="#222" stroke="#FF6B1A" stroke-width="1.5"/>
+      <rect x="262" y="20" width="7" height="45" rx="3" fill="#333"/>
+      <ellipse cx="265" cy="18" rx="6" ry="4" fill="#FF6B1A" opacity=".5"/>
+      <rect x="250" y="147" width="110" height="6" fill="#FF6B1A" opacity=".6"/>
+      <ellipse cx="190" cy="208" rx="175" ry="8" fill="#000" opacity=".4"/>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-tag">ETS2 Community France</div>
+    <h1>LA TEAM<br><span class="line2">DE PAT</span></h1>
+    <p class="hero-sub">La communauté de camionneurs passionnés sur Euro Truck Simulator 2. Convois organisés, bonne ambiance, et passion du bitume.</p>
+    <div class="hero-actions">
+      <a href="#discord" class="btn btn-discord">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.003.027.017.053.037.066a19.995 19.995 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.201 13.201 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        Rejoindre le Discord
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-value">11+</span><span class="stat-label">Membres</span></div>
+      <div class="stat"><span class="stat-value">15</span><span class="stat-label">Convois</span></div>
+      <div class="stat"><span class="stat-value">2</span><span class="stat-label">Ans</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="stripe-divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="reveal">
+      <p class="section-label">Qui sommes-nous</p>
+      <h2 class="section-title">La Team de Pat,<br>c'est avant tout une famille</h2>
+      <p class="section-desc">Fondée par Pat, notre communauté rassemble des passionnés d'Euro Truck Simulator 2 de toute la France. Que tu sois débutant ou routier chevronné, tu as ta place ici. On organise des convois réguliers, des événements spéciaux et on partage notre amour de la route.</p>
+    </div>
+    <div class="features-grid reveal">
+      <div class="feature-card"><div class="feature-icon">🚛</div><h3>Convois réguliers</h3><p>Des convois organisés chaque semaine pour rouler ensemble et partager l'expérience.</p></div>
+      <div class="feature-card"><div class="feature-icon">🗺️</div><h3>Cartes & Mods</h3><p>Des recommandations de mods et de maps pour enrichir ton expérience ETS2.</p></div>
+      <div class="feature-card"><div class="feature-icon">🎮</div><h3>TruckersMP</h3><p>On roule principalement sur TruckersMP, le serveur multijoueur officiel.</p></div>
+      <div class="feature-card"><div class="feature-icon">🏆</div><h3>Événements</h3><p>Tournois, défis et événements communautaires pour les plus compétitifs.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="stripe-divider"></div>
+
+<!-- SCREENSHOTS -->
+<section id="screenshots">
+  <div class="screenshots-inner">
+    <div class="screenshots-header reveal">
+      <div>
+        <p class="section-label">Galerie communautaire</p>
+        <h2 class="section-title">Screenshots ETS2</h2>
+        <p class="section-desc">Partage tes plus beaux moments sur la route avec toute la team !</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+        <span class="screenshots-count">📸 <span class="count-val" id="ss-count">0</span> photos</span>
+        <button class="btn btn-orange" id="open-upload-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Ajouter un screenshot
+        </button>
+      </div>
+    </div>
+
+    <!-- Upload zone (click or drag) -->
+    <div class="upload-zone reveal" id="upload-zone">
+      <input type="file" id="file-input-zone" accept="image/*" multiple>
+      <div class="upload-icon">🖼️</div>
+      <h3>Glisse tes screenshots ici</h3>
+      <p>ou clique pour sélectionner des fichiers</p>
+      <p class="upload-hint">JPG · PNG · WEBP — Max 10 Mo par image</p>
+    </div>
+
+    <!-- Gallery -->
+    <div class="gallery-grid" id="gallery-grid">
+      <div class="gallery-empty">
+        <span class="empty-icon">📷</span>
+        Aucun screenshot pour l'instant.<br>Sois le premier à partager le tien !
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- UPLOAD MODAL -->
+<div class="upload-modal" id="upload-modal">
+  <div class="upload-modal-inner">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div class="modal-title">📸 Publier un screenshot</div>
+    <div class="modal-preview" id="modal-preview">🖼️</div>
+    <div class="modal-field">
+      <label>Ton pseudo</label>
+      <input type="text" id="modal-author" placeholder="Ex : Pat, Atlas, Routier42…" maxlength="32">
+    </div>
+    <div class="modal-field">
+      <label>Description (optionnel)</label>
+      <textarea id="modal-caption" placeholder="Où tu roulais, quel camion, quelle ambiance…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-orange" id="modal-submit" style="flex:1">Publier 🚀</button>
+      <button class="btn btn-outline" id="modal-cancel">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-inner">
+    <button class="lightbox-close" id="lb-close">✕</button>
+    <button class="lightbox-nav lightbox-prev" id="lb-prev">‹</button>
+    <button class="lightbox-nav lightbox-next" id="lb-next">›</button>
+    <img class="lightbox-img" id="lb-img" src="" alt="">
+    <div class="lightbox-caption">
+      <div class="lb-author" id="lb-author"></div>
+      <div class="lb-text" id="lb-text"></div>
+    </div>
+  </div>
+</div>
+
+<div class="stripe-divider"></div>
+
+<!-- DISCORD -->
+<section id="discord">
+  <div class="discord-inner">
+    <div class="reveal">
+      <p class="section-label">Communauté</p>
+      <h2 class="section-title">Rejoins notre serveur Discord</h2>
+      <p class="section-desc" style="margin-bottom:2rem;">Toute la vie de la Team de Pat se passe sur Discord. Annonces de convois, entraide, partage de screenshots, discussions libres… Rejoins-nous dès maintenant !</p>
+      <a href="https://discord.gg/VAXfQaQpMx" target="_blank" class="btn btn-discord" style="font-size:1.05rem; padding:1rem 2.2rem;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.003.027.017.053.037.066a19.995 19.995 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.201 13.201 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        Rejoindre — C'est gratuit !
+      </a>
+    </div>
+    <div class="discord-widget reveal">
+      <div class="discord-server-header">
+        <div class="server-icon">TDP</div>
+        <div>
+          <div class="server-name">La Team de Pat</div>
+          <div class="server-status"><span class="online-dot"></span>Serveur en ligne</div>
+        </div>
+      </div>
+      <div class="member-count">
+        <div class="member-stat"><span class="val">120+</span><span class="lbl">Membres</span></div>
+        <div class="divider-v"></div>
+        <div class="member-stat"><span class="val">18</span><span class="lbl">En ligne</span></div>
+        <div class="divider-v"></div>
+        <div class="member-stat"><span class="val">5</span><span class="lbl">En jeu</span></div>
+      </div>
+      <ul class="channels-list">
+        <li><span class="ch-icon">📢</span>#annonces</li>
+        <li><span class="ch-icon">💬</span>#général</li>
+        <li><span class="ch-icon">🚛</span>#convois</li>
+        <li><span class="ch-icon">📸</span>#screenshots-ets2</li>
+        <li><span class="ch-icon">🛠️</span>#mods-et-configs</li>
+        <li><span class="ch-icon">🎙️</span>🔊 Vocal Convoi</li>
+      </ul>
+      <a href="https://discord.gg/VAXfQaQpMx" target="_blank" class="btn btn-discord" style="width:100%; justify-content:center;">Rejoindre le serveur</a>
+    </div>
+  </div>
+</section>
+
+<!-- RULES -->
+<section id="regles">
+  <div class="reveal">
+    <p class="section-label">Charte</p>
+    <h2 class="section-title">Règles de la communauté</h2>
+    <p class="section-desc">Pour que tout le monde soit à l'aise et que la team reste un endroit sympa.</p>
+  </div>
+  <div class="rules-list">
+    <div class="rule-item reveal"><span class="rule-num">01</span><div class="rule-text"><h4>Respect avant tout</h4><p>Le respect mutuel est la base. Aucune insulte, discrimination ou comportement toxique ne sera toléré.</p></div></div>
+    <div class="rule-item reveal"><span class="rule-num">02</span><div class="rule-text"><h4>Comportement en convoi</h4><p>Pendant les convois, on respecte le chef de convoi, on garde les distances et on évite les accidents volontaires.</p></div></div>
+    <div class="rule-item reveal"><span class="rule-num">03</span><div class="rule-text"><h4>Bonne ambiance</h4><p>On est là pour s'amuser et partager notre passion. La bonne humeur est obligatoire !</p></div></div>
+    <div class="rule-item reveal"><span class="rule-num">04</span><div class="rule-text"><h4>Pas de triche ni de grief</h4><p>Sur TruckersMP, on joue fair-play. Les griefers et tricheurs seront bannis de la team.</p></div></div>
+    <div class="rule-item reveal"><span class="rule-num">05</span><div class="rule-text"><h4>Activité</h4><p>Participe aux événements autant que possible et reste actif sur le Discord pour garder ta place dans la team.</p></div></div>
+  </div>
+</section>
+
+<div class="stripe-divider"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">LA TEAM <span>DE PAT</span></div>
+  <ul class="footer-links"></ul>
+  <p class="footer-copy">© 2026 La Team de Pat — Créé par Atlas ❤️ — Communauté ETS2</p>
+</footer>
+
+<script>
+// ══════════════════════════════════════════════
+//  SCREENSHOTS SYSTEM
+// ══════════════════════════════════════════════
+
+const STORAGE_KEY = 'tdp_screenshots_v1';
+let screenshots = [];
+let pendingFile = null;
+let lightboxIndex = 0;
+
+function loadScreenshots() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    screenshots = raw ? JSON.parse(raw) : [];
+  } catch { screenshots = []; }
+}
+
+function saveScreenshots() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(screenshots)); } catch(e) { console.warn('Storage full', e); }
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('fr-FR', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function renderGallery() {
+  const grid = document.getElementById('gallery-grid');
+  document.getElementById('ss-count').textContent = screenshots.length;
+
+  if (screenshots.length === 0) {
+    grid.innerHTML = `<div class="gallery-empty"><span class="empty-icon">📷</span>Aucun screenshot pour l'instant.<br>Sois le premier à partager le tien !</div>`;
+    return;
+  }
+
+  grid.innerHTML = screenshots.map((ss, i) => `
+    <div class="gallery-item" data-index="${i}">
+      <button class="gallery-delete" data-index="${i}" title="Supprimer">✕</button>
+      <div class="gallery-thumb">
+        <img src="${ss.src}" alt="${ss.caption || 'Screenshot ETS2'}" loading="lazy">
+        <div class="gallery-thumb-overlay">🔍</div>
+      </div>
+      <div class="gallery-info">
+        <div class="gallery-author">
+          <div class="gallery-author-avatar">${(ss.author || '?')[0].toUpperCase()}</div>
+          ${ss.author || 'Anonyme'}
+        </div>
+        ${ss.caption ? `<div class="gallery-caption">${ss.caption}</div>` : ''}
+        <div class="gallery-date">${formatDate(ss.ts)}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Click on image → lightbox
+  grid.querySelectorAll('.gallery-item').forEach(el => {
+    el.addEventListener('click', e => {
+      if (e.target.classList.contains('gallery-delete')) return;
+      openLightbox(parseInt(el.dataset.index));
+    });
+  });
+
+  // Delete buttons
+  grid.querySelectorAll('.gallery-delete').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.index);
+      if (confirm('Supprimer ce screenshot ?')) {
+        screenshots.splice(idx, 1);
+        saveScreenshots();
+        renderGallery();
+      }
+    });
+  });
+}
+
+// ── MODAL ──
+const modal = document.getElementById('upload-modal');
+const modalPreview = document.getElementById('modal-preview');
+const modalAuthor  = document.getElementById('modal-author');
+const modalCaption = document.getElementById('modal-caption');
+
+function openModal(file) {
+  pendingFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    modalPreview.innerHTML = `<img src="${e.target.result}" alt="preview">`;
+    pendingFile._dataURL = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  modalAuthor.value = '';
+  modalCaption.value = '';
+  modal.classList.add('open');
+}
+
+function closeModal() {
+  modal.classList.remove('open');
+  pendingFile = null;
+  modalPreview.innerHTML = '🖼️';
+}
+
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-cancel').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+document.getElementById('modal-submit').addEventListener('click', () => {
+  if (!pendingFile || !pendingFile._dataURL) return;
+  const author  = modalAuthor.value.trim() || 'Anonyme';
+  const caption = modalCaption.value.trim();
+  screenshots.unshift({ src: pendingFile._dataURL, author, caption, ts: Date.now() });
+  saveScreenshots();
+  renderGallery();
+  closeModal();
+});
+
+// ── UPLOAD BUTTON ──
+document.getElementById('open-upload-btn').addEventListener('click', () => {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.addEventListener('change', () => { if (inp.files[0]) openModal(inp.files[0]); });
+  inp.click();
+});
+
+// ── UPLOAD ZONE (click & drag) ──
+const uploadZone = document.getElementById('upload-zone');
+const fileInputZone = document.getElementById('file-input-zone');
+
+fileInputZone.addEventListener('change', () => { if (fileInputZone.files[0]) openModal(fileInputZone.files[0]); });
+
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) openModal(file);
+});
+
+// ── LIGHTBOX ──
+function openLightbox(idx) {
+  lightboxIndex = idx;
+  updateLightbox();
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function updateLightbox() {
+  const ss = screenshots[lightboxIndex];
+  if (!ss) return;
+  document.getElementById('lb-img').src = ss.src;
+  document.getElementById('lb-author').textContent = '📸 ' + (ss.author || 'Anonyme');
+  document.getElementById('lb-text').textContent = ss.caption || '';
+  document.getElementById('lb-prev').style.display = lightboxIndex > 0 ? 'flex' : 'none';
+  document.getElementById('lb-next').style.display = lightboxIndex < screenshots.length - 1 ? 'flex' : 'none';
+}
+
+document.getElementById('lb-close').addEventListener('click', closeLightbox);
+document.getElementById('lightbox').addEventListener('click', e => { if (e.target === document.getElementById('lightbox')) closeLightbox(); });
+document.getElementById('lb-prev').addEventListener('click', () => { if (lightboxIndex > 0) { lightboxIndex--; updateLightbox(); } });
+document.getElementById('lb-next').addEventListener('click', () => { if (lightboxIndex < screenshots.length - 1) { lightboxIndex++; updateLightbox(); } });
+
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft' && lightboxIndex > 0) { lightboxIndex--; updateLightbox(); }
+  if (e.key === 'ArrowRight' && lightboxIndex < screenshots.length - 1) { lightboxIndex++; updateLightbox(); }
+});
+
+// Init
+loadScreenshots();
+renderGallery();
+
+// ══════════════════════════════════════════════
+//  PARTICLE SYSTEM
+// ══════════════════════════════════════════════
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+const mouse = { x: -9999, y: -9999 };
+const COLORS = ['#ff8800', '#FFD60A', '#ff6b1a', '#ffaa44', '#5865F2', '#ffffff'];
+
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+
+class Particle {
+  constructor(initial) { this.reset(initial); }
+  reset(initial = false) {
+    this.x = Math.random() * W;
+    this.y = initial ? Math.random() * H : H + 12;
+    this.r = Math.random() * 1.8 + 0.3;
+    this.vx = (Math.random() - 0.5) * 0.35;
+    this.vy = -(Math.random() * 0.55 + 0.15);
+    this.alpha = 0; this.maxAlpha = Math.random() * 0.5 + 0.08;
+    this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    this.twinkle = Math.random() * Math.PI * 2;
+    this.twinkleSpeed = Math.random() * 0.035 + 0.008;
+    this.shape = Math.random() < 0.12 ? 'diamond' : 'circle';
+  }
+  update() {
+    this.twinkle += this.twinkleSpeed;
+    const dx = this.x - mouse.x, dy = this.y - mouse.y, dist = Math.hypot(dx, dy);
+    if (dist < 130 && dist > 0) { const f = (130 - dist) / 130; this.vx += (dx/dist)*f*0.25; this.vy += (dy/dist)*f*0.25; }
+    this.vx *= 0.985; this.vy *= 0.985;
+    this.x += this.vx; this.y += this.vy;
+    if (this.alpha < this.maxAlpha) this.alpha = Math.min(this.alpha + 0.006, this.maxAlpha);
+    this.drawAlpha = Math.max(0, this.alpha + Math.sin(this.twinkle) * 0.12);
+    if (this.y < -10 || this.x < -20 || this.x > W + 20) this.reset(false);
+  }
+  draw() {
+    ctx.save(); ctx.globalAlpha = this.drawAlpha; ctx.fillStyle = this.color;
+    if (this.shape === 'diamond') { const s = this.r * 2.8; ctx.translate(this.x, this.y); ctx.rotate(Math.PI/4); ctx.fillRect(-s/2,-s/2,s,s); }
+    else { ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI*2); ctx.fill(); }
+    ctx.restore();
+  }
+}
+
+function buildParticles() { particles = []; const c = Math.min(Math.floor((W*H)/7500),180); for(let i=0;i<c;i++) particles.push(new Particle(true)); }
+
+function drawConnections() {
+  for (let i=0;i<particles.length;i++) for (let j=i+1;j<particles.length;j++) {
+    const d = Math.hypot(particles[i].x-particles[j].x, particles[i].y-particles[j].y);
+    if (d < 100) { ctx.save(); ctx.globalAlpha=(1-d/100)*0.07; ctx.strokeStyle='#ff8800'; ctx.lineWidth=0.6; ctx.beginPath(); ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y); ctx.stroke(); ctx.restore(); }
+  }
+}
+
+function loop() { ctx.clearRect(0,0,W,H); drawConnections(); for(const p of particles){p.update();p.draw();} requestAnimationFrame(loop); }
+
+window.addEventListener('resize', () => { resize(); buildParticles(); });
+window.addEventListener('mousemove', e => { mouse.x=e.clientX; mouse.y=e.clientY; });
+window.addEventListener('mouseleave', () => { mouse.x=-9999; mouse.y=-9999; });
+resize(); buildParticles(); loop();
+
+// ══════════════════════════════════════════════
+//  SCROLL REVEAL
+// ══════════════════════════════════════════════
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// ══════════════════════════════════════════════
+//  SMOOTH SCROLL
+// ══════════════════════════════════════════════
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+</script>
+</body>
+</html>
